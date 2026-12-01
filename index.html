@@ -123,13 +123,15 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-h
 
 /* collection */
 .col__head{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;margin-bottom:2rem}
-.col li{list-style:none;display:grid;grid-template-columns:4rem 1fr auto;align-items:baseline;gap:2rem;padding:clamp(1.2rem,2.4vw,2.2rem) 0;border-top:1px solid var(--hair);position:relative}
+.col li{list-style:none;display:grid;grid-template-columns:4rem auto 1fr auto;align-items:center;gap:2rem;padding:clamp(1.2rem,2.4vw,2.2rem) 0;border-top:1px solid var(--hair);position:relative}
 .col ol{padding:0}
 .col li:last-child{border-bottom:1px solid var(--hair)}
 .col li::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
 .col li:hover::before{transform:scaleX(1)}
 .col h3{font-size:clamp(2.2rem,7vw,7.5rem);letter-spacing:.02em;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
 .col li:hover h3{transform:translateX(1.5vw)}
+.col__img{height:clamp(7rem,15vw,15rem);width:auto;display:block;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
+.col li:hover .col__img{transform:translateY(-4%) rotate(-2deg)}
 .col__notes{text-align:right;color:var(--graphite);max-width:20em}
 
 /* invite */
@@ -156,8 +158,9 @@ footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 
   .object>*+*{margin-top:2rem}
   .object>.plate:not(:first-child){margin-top:5rem}
   .box__side{margin-top:3rem}
-  .col li{grid-template-columns:2.4rem 1fr;row-gap:.4rem}
-  .col__notes{grid-column:2;text-align:left}
+  .col li{grid-template-columns:2.4rem 4.6rem 1fr;gap:.4rem 1rem}
+  .col__img{grid-row:span 2;height:auto;width:100%}
+  .col__notes{grid-column:3;text-align:left}
   .col__head{display:block}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -273,10 +276,10 @@ footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 
       <p class="mono">Quatro fragrâncias em desenvolvimento</p>
     </div>
     <ol>
-      <li><span class="mono">01</span><h3>Obsidian</h3><p class="col__notes">Oud, couro, açafrão, incenso e âmbar negro</p></li>
-      <li><span class="mono">02</span><h3>Ignis</h3><p class="col__notes">Cardamomo, canela, tabaco, baunilha e resinas</p></li>
-      <li><span class="mono">03</span><h3>Titanium</h3><p class="col__notes">Bergamota, zimbro, íris, vetiver e almíscar branco</p></li>
-      <li><span class="mono">04</span><h3>Aureum</h3><p class="col__notes">Flor de laranjeira, benjoim, sândalo e âmbar</p></li>
+      <li><span class="mono">01</span><img class="col__img" src="assets/frasco-obsidian.webp" alt="Frasco FORGÉ Obsidian" loading="lazy" width="505" height="900"><h3>Obsidian</h3><p class="col__notes">Oud, couro, açafrão, incenso e âmbar negro</p></li>
+      <li><span class="mono">02</span><img class="col__img" src="assets/frasco-ignis.webp" alt="Frasco FORGÉ Ignis" loading="lazy" width="505" height="900"><h3>Ignis</h3><p class="col__notes">Cardamomo, canela, tabaco, baunilha e resinas</p></li>
+      <li><span class="mono">03</span><img class="col__img" src="assets/frasco-titanium.webp" alt="Frasco FORGÉ Titanium" loading="lazy" width="505" height="900"><h3>Titanium</h3><p class="col__notes">Bergamota, zimbro, íris, vetiver e almíscar branco</p></li>
+      <li><span class="mono">04</span><img class="col__img" src="assets/frasco-aureum.webp" alt="Frasco FORGÉ Aureum" loading="lazy" width="505" height="900"><h3>Aureum</h3><p class="col__notes">Flor de laranjeira, benjoim, sândalo e âmbar</p></li>
     </ol>
   </section>
 
