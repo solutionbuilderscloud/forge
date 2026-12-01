@@ -67,7 +67,6 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-h
 .js .origin__lead.in .w{opacity:1;transform:none;transition:opacity .6s calc(.25s + var(--i)*50ms),transform .9s calc(.25s + var(--i)*50ms) cubic-bezier(.2,.7,.1,1)}
 .js .manifesto__bar{display:flex;align-items:center;gap:1.5rem;position:absolute;left:0;right:0;bottom:6vh}
 .manifesto__fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.manifesto__hammer{position:absolute;left:0;top:0;width:clamp(46px,5vw,80px);height:auto;opacity:0;pointer-events:none;fill:var(--carbon)}
 
 
 .manifesto__bar i{flex:1;height:1px;background:var(--hair);position:relative}
@@ -207,7 +206,6 @@ footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 
       <p class="beat"><span class="soft">Nascido do aço. Moldado à mão.</span> Definido pela essência.</p>
       <p class="beat"><span class="soft">A fragrância pertence ao momento.</span> O objeto pertence ao tempo.</p>
       <canvas class="manifesto__fx" aria-hidden="true"></canvas>
-      <svg class="manifesto__hammer" viewBox="0 0 200 80" aria-hidden="true"><path d="M178 0h-28l-8 30v42l4 6h36l4-6V30zM142 40L0 36v16l142-4z"/></svg>
       <div class="manifesto__bar mono" aria-hidden="true"><span class="manifesto__count">1 / 5</span><i></i></div>
     </div>
   </section>
@@ -318,65 +316,37 @@ for (const b of [...beats, document.querySelector('.origin__lead')]) {
   const wrap = t => t.split(/\s+/).filter(Boolean).map(w => `<span class="w" style="--i:${i++}">${w}</span>`).join(' ');
   b.innerHTML = [...b.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : `<span class="soft">${wrap(n.textContent)}</span>`).join(' ');
 }
-// Manifesto sentences are forged in: a flat black hammer swings onto a word and, at impact,
-// the words are stamped in outward from that point while soot flies off.
-const fx = man.querySelector('.manifesto__fx'), fxc = fx.getContext('2d'), hammer = man.querySelector('.manifesto__hammer');
-const SWING = 820, HIT = .38;   // swing duration (ms) and the fraction of it at which the face lands
-let soot = [], flash = null, fxLast = 0, fxOn = false, prevBeat = -1, hitTimer = 0;
+// Each new manifesto sentence lands with a few specks of flat black soot.
+const fx = man.querySelector('.manifesto__fx'), fxc = fx.getContext('2d');
+let soot = [], fxLast = 0, fxOn = false, prevBeat = -1, hitTimer = 0;
 function strike(idx){
-  const beat = beats[idx], ws = [...beat.querySelectorAll('.w')], w = ws[0];
-  const k = hammer.getBoundingClientRect().width / 200 || 1;   // viewBox unit in px; face centre (164,78), grip end (0,44)
-  // aim at the very left tip of the sentence, from layout boxes (the words are still hidden)
-  const ix = w.offsetLeft + 22 * k, iy = w.offsetTop + w.offsetHeight * .2;
-  hammer.style.left = ix - 164 * k + 'px'; hammer.style.top = iy - 78 * k + 'px';
-  hammer.style.transformOrigin = '0px ' + 44 * k + 'px';
-  hammer.getAnimations().forEach(a => a.cancel());
-  hammer.animate([
-    {opacity: 0, transform: 'rotate(-54deg)'},
-    {opacity: 1, transform: 'rotate(-66deg)', offset: .16, easing: 'cubic-bezier(.75,0,1,.55)'},   // wind-up, then accelerate
-    {opacity: 1, transform: 'rotate(0deg)', offset: HIT, easing: 'cubic-bezier(.1,.8,.3,1)'},
-    {opacity: 1, transform: 'rotate(-20deg)', offset: .66, easing: 'ease-in'},
-    {opacity: 0, transform: 'rotate(-34deg)'}
-  ], {duration: SWING});
   clearTimeout(hitTimer);
-  hitTimer = setTimeout(() => { if (prevBeat === idx) impact(beat, ws, w, ix, iy, k); }, SWING * HIT);
-}
-function impact(beat, ws, hitWord, ix, iy, k){
-  for (const w of ws)   // the stamp spreads outward from the point of impact
-    w.style.setProperty('--d', Math.round(Math.hypot(w.offsetLeft + w.offsetWidth / 2 - ix, (w.offsetTop - hitWord.offsetTop) * 1.6) * .2) + 'ms');
-  beat.classList.add('on');
-  hitWord.animate([{transform: 'scale(1.1,.74)'}, {transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.2,1.8,.35,1)'});
-  const s = manStage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  fx.width = s.width * dpr; fx.height = s.height * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
-  for (let i = 0; i < 16; i++) {
-    const a = -Math.PI * (.04 + Math.random() * .92), v = 2 + Math.random() * 8;
-    soot.push({x: ix + (Math.random() - .5) * 20, y: iy + Math.random() * 6,
-      vx: Math.cos(a) * v * 1.4, vy: Math.sin(a) * v, size: 1 + Math.random() ** 2 * 2.5, age: 0, life: 450 + Math.random() * 600});
-  }
-  flash = {x: ix, y: iy, age: 0, px: ix - 164 * k, py: iy - 34 * k, r: Math.hypot(164, 34) * k, a0: Math.atan2(34, 164)};
-  if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxFrame); }
+  hitTimer = setTimeout(() => {   // wait for the previous sentence to clear
+    if (prevBeat !== idx) return;
+    const beat = beats[idx], ws = [...beat.querySelectorAll('.w')], line = ws.filter(w => w.offsetTop === ws[0].offsetTop), last = line[line.length - 1];
+    const l = ws[0].offsetLeft, r = last.offsetLeft + last.offsetWidth, y = ws[0].offsetTop + ws[0].offsetHeight * .3;   // layout boxes: words are still hidden
+    for (const w of ws) w.style.setProperty('--d', Math.round(Math.hypot(w.offsetLeft - l, (w.offsetTop - ws[0].offsetTop) * 1.6) * .2) + 'ms');
+    beat.classList.add('on');
+    const s = manStage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    fx.width = s.width * dpr; fx.height = s.height * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI * (.15 + Math.random() * .7), v = 2 + Math.random() * 6;
+      soot.push({x: l + (r - l) * Math.random(), y: y + Math.random() * 12, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        size: 2 + Math.random() * 2.5, age: 0, life: 600 + Math.random() * 700});
+    }
+    if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxFrame); }
+  }, 200);
 }
 function fxFrame(now){
   const ms = Math.min(40, now - fxLast), k = ms / 16.7; fxLast = now;
-  fxc.clearRect(0, 0, fx.width, fx.height); fxc.fillStyle = fxc.strokeStyle = '#101010';
+  fxc.clearRect(0, 0, fx.width, fx.height); fxc.fillStyle = '#101010';
   soot = soot.filter(p => (p.age += ms) < p.life);
   for (const p of soot) {
     p.vy += .42 * k; p.vx *= .985; p.x += p.vx * k; p.y += p.vy * k;
     fxc.globalAlpha = 1 - (p.age / p.life) ** 3; fxc.fillRect(p.x, p.y, p.size, p.size);
   }
-  if (flash && (flash.age += ms) < 300) {
-    const t = flash.age / 300; fxc.globalAlpha = 1 - t;
-    fxc.lineWidth = 1.5; fxc.beginPath();   // impact ticks: short rays shooting out sideways and up
-    for (const a of [-2.9, -2.45, -2.0, -1.15, -.7, -.25]) {
-      const r0 = 14 + t * 18, r1 = r0 + 12 * (1 - t);
-      fxc.moveTo(flash.x + Math.cos(a) * r0, flash.y + Math.sin(a) * r0); fxc.lineTo(flash.x + Math.cos(a) * r1, flash.y + Math.sin(a) * r1);
-    }
-    fxc.stroke();
-    fxc.lineWidth = 1; fxc.beginPath();   // swing trail: the arc the head just travelled, closing behind it
-    fxc.arc(flash.px, flash.py, flash.r * 1.06, flash.a0 - 1.05, flash.a0 - .1 - t * .9); fxc.stroke();
-  } else flash = null;
   fxc.globalAlpha = 1;
-  if (soot.length || flash) requestAnimationFrame(fxFrame); else fxOn = false;
+  if (soot.length) requestAnimationFrame(fxFrame); else fxOn = false;
 }
 
 // Origin: fit the place name to the column width; its photo fill drifts with scroll.
