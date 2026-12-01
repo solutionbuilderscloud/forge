@@ -64,6 +64,9 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-h
 .js .beat .w,.js .origin__lead .w{display:inline-block;opacity:0;transform:translateY(.45em);transition:opacity .25s,transform .25s}
 .js .beat.on .w,.js .origin__lead.in .w{opacity:1;transform:none;transition:opacity .6s calc(.25s + var(--i)*50ms),transform .9s calc(.25s + var(--i)*50ms) cubic-bezier(.2,.7,.1,1)}
 .js .manifesto__bar{display:flex;align-items:center;gap:1.5rem;position:absolute;left:0;right:0;bottom:6vh}
+.manifesto__fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes hit{0%{transform:translateY(-12px)}35%{transform:translateY(5px)}62%{transform:translateY(-2px)}100%{transform:none}}
+.manifesto__stage.hit .beat{animation:hit .4s cubic-bezier(.2,.9,.3,1)}
 .manifesto__bar i{flex:1;height:1px;background:var(--hair);position:relative}
 .manifesto__bar i::after{content:"";position:absolute;inset:0;background:var(--amber);transform:scaleX(var(--mp));transform-origin:left}
 
@@ -200,6 +203,7 @@ footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 
       <p class="beat">Mas algumas coisas são feitas para ficar.</p>
       <p class="beat"><span class="soft">Nascido do aço. Moldado à mão.</span> Definido pela essência.</p>
       <p class="beat"><span class="soft">A fragrância pertence ao momento.</span> O objeto pertence ao tempo.</p>
+      <canvas class="manifesto__fx" aria-hidden="true"></canvas>
       <div class="manifesto__bar mono" aria-hidden="true"><span class="manifesto__count">1 / 5</span><i></i></div>
     </div>
   </section>
@@ -310,6 +314,40 @@ for (const b of [...beats, document.querySelector('.origin__lead')]) {
   const wrap = t => t.split(/\s+/).filter(Boolean).map(w => `<span class="w" style="--i:${i++}">${w}</span>`).join(' ');
   b.innerHTML = [...b.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : `<span class="soft">${wrap(n.textContent)}</span>`).join(' ');
 }
+// Hammer strike on each new sentence: the line jolts and flat black soot flies off it.
+const fx = man.querySelector('.manifesto__fx'), fxc = fx.getContext('2d');
+let soot = [], mark = null, fxLast = 0, fxOn = false, prevBeat = -1;
+function strike(beat){
+  const s = manStage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  fx.width = s.width * dpr; fx.height = s.height * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+  for (const w of beat.querySelectorAll('.w')) { const q = w.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); }
+  l -= s.left; r -= s.left; t -= s.top; b -= s.top;
+  for (let i = 0; i < 54; i++) {
+    const a = -Math.PI * (.08 + Math.random() * .84), v = 2 + Math.random() * 9;
+    soot.push({x: l + (r - l) * (Math.random() + Math.random()) / 2, y: t + (b - t) * (.35 + Math.random() * .5),
+      vx: Math.cos(a) * v * 1.5, vy: Math.sin(a) * v, size: 1.5 + Math.random() * 2.8, age: 0, life: 450 + Math.random() * 750});
+  }
+  mark = {l, r, y: b + 6, age: 0};
+  manStage.classList.remove('hit'); void manStage.offsetWidth; manStage.classList.add('hit');
+  if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxFrame); }
+}
+function fxFrame(now){
+  const ms = Math.min(40, now - fxLast), k = ms / 16.7; fxLast = now;
+  fxc.clearRect(0, 0, fx.width, fx.height); fxc.fillStyle = '#101010';
+  soot = soot.filter(p => (p.age += ms) < p.life);
+  for (const p of soot) {
+    p.vy += .42 * k; p.vx *= .985; p.x += p.vx * k; p.y += p.vy * k;
+    fxc.globalAlpha = 1 - (p.age / p.life) ** 3; fxc.fillRect(p.x, p.y, p.size, p.size);
+  }
+  if (mark && (mark.age += ms) < 520) {   // strike mark: a hairline snaps out under the sentence, then fades
+    const grow = Math.min(1, mark.age / 140), mid = (mark.l + mark.r) / 2, half = (mark.r - mark.l) / 2 * grow;
+    fxc.globalAlpha = 1 - mark.age / 520; fxc.fillRect(mid - half, mark.y, half * 2, 1.5);
+  } else mark = null;
+  fxc.globalAlpha = 1;
+  if (soot.length || mark) requestAnimationFrame(fxFrame); else fxOn = false;
+}
+
 // Origin: fit the place name to the column width; its photo fill drifts with scroll.
 const oWord = document.querySelector('.origin__word');
 function fitWord(){
@@ -331,6 +369,7 @@ function frame(){
   const mp = Math.min(1, Math.max(0, -mr.top / (mr.height - vh || 1)));
   const on = Math.min(beats.length - 1, Math.floor(mp * beats.length));
   beats.forEach((b, i) => b.classList.toggle('on', i === on));
+  if (on !== prevBeat) { if (prevBeat >= 0 && !still) setTimeout(strike, 240, beats[on]); prevBeat = on; }
   count.textContent = (on + 1) + ' / ' + beats.length;
   manStage.style.setProperty('--mp', mp);
   if (!still) {
