@@ -65,6 +65,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-h
 .js .beat.on .w,.js .origin__lead.in .w{opacity:1;transform:none;transition:opacity .6s calc(.25s + var(--i)*50ms),transform .9s calc(.25s + var(--i)*50ms) cubic-bezier(.2,.7,.1,1)}
 .js .manifesto__bar{display:flex;align-items:center;gap:1.5rem;position:absolute;left:0;right:0;bottom:6vh}
 .manifesto__fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.manifesto__hammer{position:absolute;left:0;top:0;width:clamp(96px,12vw,190px);height:auto;opacity:0;pointer-events:none;fill:var(--carbon)}
 @keyframes hit{0%{transform:translateY(-26px)}30%{transform:translateY(9px)}58%{transform:translateY(-4px)}100%{transform:none}}
 .manifesto__stage.hit .beat{animation:hit .4s cubic-bezier(.2,.9,.3,1)}
 .manifesto__bar i{flex:1;height:1px;background:var(--hair);position:relative}
@@ -204,6 +205,7 @@ footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 
       <p class="beat"><span class="soft">Nascido do aço. Moldado à mão.</span> Definido pela essência.</p>
       <p class="beat"><span class="soft">A fragrância pertence ao momento.</span> O objeto pertence ao tempo.</p>
       <canvas class="manifesto__fx" aria-hidden="true"></canvas>
+      <svg class="manifesto__hammer" viewBox="0 0 160 60" aria-hidden="true"><path d="M18 0h36v56H18zM54 20h106v9H54z"/></svg>
       <div class="manifesto__bar mono" aria-hidden="true"><span class="manifesto__count">1 / 5</span><i></i></div>
     </div>
   </section>
@@ -314,38 +316,57 @@ for (const b of [...beats, document.querySelector('.origin__lead')]) {
   const wrap = t => t.split(/\s+/).filter(Boolean).map(w => `<span class="w" style="--i:${i++}">${w}</span>`).join(' ');
   b.innerHTML = [...b.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : `<span class="soft">${wrap(n.textContent)}</span>`).join(' ');
 }
-// Hammer strike on each new sentence: the line jolts and flat black soot flies off it.
-const fx = man.querySelector('.manifesto__fx'), fxc = fx.getContext('2d');
-let soot = [], mark = null, fxLast = 0, fxOn = false, prevBeat = -1;
+// Hammer strike on each new sentence: a flat black hammer swings onto a word,
+// the line jolts and soot flies from the point of impact.
+const fx = man.querySelector('.manifesto__fx'), fxc = fx.getContext('2d'), hammer = man.querySelector('.manifesto__hammer');
+let soot = [], flash = null, fxLast = 0, fxOn = false, prevBeat = -1;
 function strike(beat){
+  // aim at the top of a word on the first line, from layout boxes (words are still mid-rise)
+  const ws = [...beat.querySelectorAll('.w')], line = ws.filter(w => w.offsetTop === ws[0].offsetTop);
+  const w = line[Math.floor(Math.random() * Math.min(line.length, 3))];
+  const ix = w.offsetLeft + w.offsetWidth / 2, iy = w.offsetTop + w.offsetHeight * .2;
+  const k = hammer.getBoundingClientRect().width / 160 || 1;   // viewBox unit in px; striking face centre is (36,56), handle end (160,24)
+  hammer.style.left = ix - 36 * k + 'px'; hammer.style.top = iy - 56 * k + 'px';
+  hammer.style.transformOrigin = 160 * k + 'px ' + 24 * k + 'px';
+  hammer.animate([
+    {opacity: 0, transform: 'rotate(62deg)'},
+    {opacity: 1, transform: 'rotate(62deg)', offset: .14, easing: 'cubic-bezier(.7,0,1,.6)'},
+    {opacity: 1, transform: 'rotate(0deg)', offset: .4, easing: 'ease-out'},
+    {opacity: 1, transform: 'rotate(16deg)', offset: .62},
+    {opacity: 0, transform: 'rotate(26deg)'}
+  ], {duration: 760});
+  setTimeout(impact, 760 * .4, ix, iy);
+}
+function impact(ix, iy){
   const s = manStage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
   fx.width = s.width * dpr; fx.height = s.height * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
-  let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
-  for (const w of beat.querySelectorAll('.w')) { const q = w.getBoundingClientRect(); l = Math.min(l, q.left); r = Math.max(r, q.right); t = Math.min(t, q.top); b = Math.max(b, q.bottom); }
-  l -= s.left; r -= s.left; t -= s.top; b -= s.top;
-  for (let i = 0; i < 120; i++) {
-    const a = -Math.PI * (.08 + Math.random() * .84), v = 3 + Math.random() * 13;
-    soot.push({x: l + (r - l) * (Math.random() + Math.random()) / 2, y: t + (b - t) * (.35 + Math.random() * .5),
-      vx: Math.cos(a) * v * 1.5, vy: Math.sin(a) * v, size: 2 + Math.random() ** 2 * 6, age: 0, life: 700 + Math.random() * 1000});
+  for (let i = 0; i < 34; i++) {
+    const a = -Math.PI * (.04 + Math.random() * .92), v = 3 + Math.random() * 14;
+    soot.push({x: ix + (Math.random() - .5) * 46, y: iy + Math.random() * 10,
+      vx: Math.cos(a) * v * 1.4, vy: Math.sin(a) * v, size: 1.5 + Math.random() ** 2 * 3.5, age: 0, life: 600 + Math.random() * 800});
   }
-  mark = {l, r, y: b + 6, age: 0};
+  flash = {x: ix, y: iy, age: 0};
   manStage.classList.remove('hit'); void manStage.offsetWidth; manStage.classList.add('hit');
   if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxFrame); }
 }
 function fxFrame(now){
   const ms = Math.min(40, now - fxLast), k = ms / 16.7; fxLast = now;
-  fxc.clearRect(0, 0, fx.width, fx.height); fxc.fillStyle = '#101010';
+  fxc.clearRect(0, 0, fx.width, fx.height); fxc.fillStyle = fxc.strokeStyle = '#101010';
   soot = soot.filter(p => (p.age += ms) < p.life);
   for (const p of soot) {
     p.vy += .42 * k; p.vx *= .985; p.x += p.vx * k; p.y += p.vy * k;
     fxc.globalAlpha = 1 - (p.age / p.life) ** 3; fxc.fillRect(p.x, p.y, p.size, p.size);
   }
-  if (mark && (mark.age += ms) < 800) {   // strike mark: a hairline snaps out under the sentence, then fades
-    const grow = Math.min(1, mark.age / 140), mid = (mark.l + mark.r) / 2, half = (mark.r - mark.l) / 2 * grow;
-    fxc.globalAlpha = 1 - mark.age / 800; fxc.fillRect(mid - half, mark.y, half * 2, 3);
-  } else mark = null;
+  if (flash && (flash.age += ms) < 260) {   // impact ticks: short rays shooting out sideways and up
+    const t = flash.age / 260; fxc.globalAlpha = 1 - t; fxc.lineWidth = 2.5; fxc.beginPath();
+    for (const a of [-2.9, -2.45, -2.0, -1.15, -.7, -.25]) {
+      const r0 = 30 + t * 40, r1 = r0 + 26 * (1 - t);
+      fxc.moveTo(flash.x + Math.cos(a) * r0, flash.y + Math.sin(a) * r0); fxc.lineTo(flash.x + Math.cos(a) * r1, flash.y + Math.sin(a) * r1);
+    }
+    fxc.stroke();
+  } else flash = null;
   fxc.globalAlpha = 1;
-  if (soot.length || mark) requestAnimationFrame(fxFrame); else fxOn = false;
+  if (soot.length || flash) requestAnimationFrame(fxFrame); else fxOn = false;
 }
 
 // Origin: fit the place name to the column width; its photo fill drifts with scroll.
