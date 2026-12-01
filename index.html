@@ -61,13 +61,15 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-h
 .js .manifesto__stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;--mp:0}
 .js .manifesto__label{position:absolute;top:6vh;left:0;margin:0}
 .js .beat{grid-area:1/1;margin:0;pointer-events:none}
-.js .beat .w,.js .origin__lead .w{display:inline-block;opacity:0;transform:translateY(.45em);transition:opacity .25s,transform .25s}
-.js .beat.on .w,.js .origin__lead.in .w{opacity:1;transform:none;transition:opacity .6s calc(.25s + var(--i)*50ms),transform .9s calc(.25s + var(--i)*50ms) cubic-bezier(.2,.7,.1,1)}
+.js .beat .w{display:inline-block;transform-origin:50% 100%;opacity:0;transform:translateY(-.3em);transition:opacity .18s,transform .18s;--d:calc(var(--i)*50ms)}
+.js .origin__lead .w{display:inline-block;opacity:0;transform:translateY(.45em);transition:opacity .25s,transform .25s}
+.js .beat.on .w{opacity:1;transform:none;transition:opacity .07s var(--d),transform .6s var(--d) cubic-bezier(.2,1.7,.35,1)}
+.js .origin__lead.in .w{opacity:1;transform:none;transition:opacity .6s calc(.25s + var(--i)*50ms),transform .9s calc(.25s + var(--i)*50ms) cubic-bezier(.2,.7,.1,1)}
 .js .manifesto__bar{display:flex;align-items:center;gap:1.5rem;position:absolute;left:0;right:0;bottom:6vh}
 .manifesto__fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.manifesto__hammer{position:absolute;left:0;top:0;width:clamp(96px,12vw,190px);height:auto;opacity:0;pointer-events:none;fill:var(--carbon)}
-@keyframes hit{0%{transform:translateY(-26px)}30%{transform:translateY(9px)}58%{transform:translateY(-4px)}100%{transform:none}}
-.manifesto__stage.hit .beat{animation:hit .4s cubic-bezier(.2,.9,.3,1)}
+.manifesto__hammer{position:absolute;left:0;top:0;width:clamp(130px,17vw,270px);height:auto;opacity:0;pointer-events:none;fill:var(--carbon)}
+
+
 .manifesto__bar i{flex:1;height:1px;background:var(--hair);position:relative}
 .manifesto__bar i::after{content:"";position:absolute;inset:0;background:var(--amber);transform:scaleX(var(--mp));transform-origin:left}
 
@@ -205,7 +207,7 @@ footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 
       <p class="beat"><span class="soft">Nascido do aço. Moldado à mão.</span> Definido pela essência.</p>
       <p class="beat"><span class="soft">A fragrância pertence ao momento.</span> O objeto pertence ao tempo.</p>
       <canvas class="manifesto__fx" aria-hidden="true"></canvas>
-      <svg class="manifesto__hammer" viewBox="0 0 160 60" aria-hidden="true"><path d="M18 0h36v56H18zM54 20h106v9H54z"/></svg>
+      <svg class="manifesto__hammer" viewBox="0 0 200 80" aria-hidden="true"><path d="M22 0h28l8 30v42l-4 6H18l-4-6V30zM58 40l142-4v16L58 48z"/></svg>
       <div class="manifesto__bar mono" aria-hidden="true"><span class="manifesto__count">1 / 5</span><i></i></div>
     </div>
   </section>
@@ -316,28 +318,34 @@ for (const b of [...beats, document.querySelector('.origin__lead')]) {
   const wrap = t => t.split(/\s+/).filter(Boolean).map(w => `<span class="w" style="--i:${i++}">${w}</span>`).join(' ');
   b.innerHTML = [...b.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : `<span class="soft">${wrap(n.textContent)}</span>`).join(' ');
 }
-// Hammer strike on each new sentence: a flat black hammer swings onto a word,
-// the line jolts and soot flies from the point of impact.
+// Manifesto sentences are forged in: a flat black hammer swings onto a word and, at impact,
+// the words are stamped in outward from that point while soot flies off.
 const fx = man.querySelector('.manifesto__fx'), fxc = fx.getContext('2d'), hammer = man.querySelector('.manifesto__hammer');
-let soot = [], flash = null, fxLast = 0, fxOn = false, prevBeat = -1;
-function strike(beat){
-  // aim at the top of a word on the first line, from layout boxes (words are still mid-rise)
-  const ws = [...beat.querySelectorAll('.w')], line = ws.filter(w => w.offsetTop === ws[0].offsetTop);
-  const w = line[Math.floor(Math.random() * Math.min(line.length, 3))];
-  const ix = w.offsetLeft + w.offsetWidth / 2, iy = w.offsetTop + w.offsetHeight * .2;
-  const k = hammer.getBoundingClientRect().width / 160 || 1;   // viewBox unit in px; striking face centre is (36,56), handle end (160,24)
-  hammer.style.left = ix - 36 * k + 'px'; hammer.style.top = iy - 56 * k + 'px';
-  hammer.style.transformOrigin = 160 * k + 'px ' + 24 * k + 'px';
+const SWING = 820, HIT = .38;   // swing duration (ms) and the fraction of it at which the face lands
+let soot = [], flash = null, fxLast = 0, fxOn = false, prevBeat = -1, hitTimer = 0;
+function strike(idx){
+  const beat = beats[idx], ws = [...beat.querySelectorAll('.w')], first = ws.filter(w => w.offsetTop === ws[0].offsetTop);
+  const w = first[Math.floor(Math.random() * Math.min(first.length, 3))];
+  const ix = w.offsetLeft + w.offsetWidth / 2, iy = w.offsetTop + w.offsetHeight * .2;   // layout boxes: the words are still hidden
+  const k = hammer.getBoundingClientRect().width / 200 || 1;   // viewBox unit in px; face centre (36,78), grip end (200,44)
+  hammer.style.left = ix - 36 * k + 'px'; hammer.style.top = iy - 78 * k + 'px';
+  hammer.style.transformOrigin = 200 * k + 'px ' + 44 * k + 'px';
+  hammer.getAnimations().forEach(a => a.cancel());
   hammer.animate([
-    {opacity: 0, transform: 'rotate(62deg)'},
-    {opacity: 1, transform: 'rotate(62deg)', offset: .14, easing: 'cubic-bezier(.7,0,1,.6)'},
-    {opacity: 1, transform: 'rotate(0deg)', offset: .4, easing: 'ease-out'},
-    {opacity: 1, transform: 'rotate(16deg)', offset: .62},
-    {opacity: 0, transform: 'rotate(26deg)'}
-  ], {duration: 760});
-  setTimeout(impact, 760 * .4, ix, iy);
+    {opacity: 0, transform: 'rotate(54deg)'},
+    {opacity: 1, transform: 'rotate(66deg)', offset: .16, easing: 'cubic-bezier(.75,0,1,.55)'},   // wind-up, then accelerate
+    {opacity: 1, transform: 'rotate(0deg)', offset: HIT, easing: 'cubic-bezier(.1,.8,.3,1)'},
+    {opacity: 1, transform: 'rotate(20deg)', offset: .66, easing: 'ease-in'},
+    {opacity: 0, transform: 'rotate(34deg)'}
+  ], {duration: SWING});
+  clearTimeout(hitTimer);
+  hitTimer = setTimeout(() => { if (prevBeat === idx) impact(beat, ws, w, ix, iy, k); }, SWING * HIT);
 }
-function impact(ix, iy){
+function impact(beat, ws, hitWord, ix, iy, k){
+  for (const w of ws)   // the stamp spreads outward from the point of impact
+    w.style.setProperty('--d', Math.round(Math.hypot(w.offsetLeft + w.offsetWidth / 2 - ix, (w.offsetTop - hitWord.offsetTop) * 1.6) * .2) + 'ms');
+  beat.classList.add('on');
+  hitWord.animate([{transform: 'scale(1.1,.74)'}, {transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.2,1.8,.35,1)'});
   const s = manStage.getBoundingClientRect(), dpr = devicePixelRatio || 1;
   fx.width = s.width * dpr; fx.height = s.height * dpr; fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (let i = 0; i < 34; i++) {
@@ -345,8 +353,7 @@ function impact(ix, iy){
     soot.push({x: ix + (Math.random() - .5) * 46, y: iy + Math.random() * 10,
       vx: Math.cos(a) * v * 1.4, vy: Math.sin(a) * v, size: 1.5 + Math.random() ** 2 * 3.5, age: 0, life: 600 + Math.random() * 800});
   }
-  flash = {x: ix, y: iy, age: 0};
-  manStage.classList.remove('hit'); void manStage.offsetWidth; manStage.classList.add('hit');
+  flash = {x: ix, y: iy, age: 0, px: ix + 164 * k, py: iy - 34 * k, r: Math.hypot(164, 34) * k, a0: Math.atan2(34, -164)};
   if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxFrame); }
 }
 function fxFrame(now){
@@ -357,13 +364,16 @@ function fxFrame(now){
     p.vy += .42 * k; p.vx *= .985; p.x += p.vx * k; p.y += p.vy * k;
     fxc.globalAlpha = 1 - (p.age / p.life) ** 3; fxc.fillRect(p.x, p.y, p.size, p.size);
   }
-  if (flash && (flash.age += ms) < 260) {   // impact ticks: short rays shooting out sideways and up
-    const t = flash.age / 260; fxc.globalAlpha = 1 - t; fxc.lineWidth = 2.5; fxc.beginPath();
+  if (flash && (flash.age += ms) < 300) {
+    const t = flash.age / 300; fxc.globalAlpha = 1 - t;
+    fxc.lineWidth = 2.5; fxc.beginPath();   // impact ticks: short rays shooting out sideways and up
     for (const a of [-2.9, -2.45, -2.0, -1.15, -.7, -.25]) {
-      const r0 = 30 + t * 40, r1 = r0 + 26 * (1 - t);
+      const r0 = 34 + t * 44, r1 = r0 + 28 * (1 - t);
       fxc.moveTo(flash.x + Math.cos(a) * r0, flash.y + Math.sin(a) * r0); fxc.lineTo(flash.x + Math.cos(a) * r1, flash.y + Math.sin(a) * r1);
     }
     fxc.stroke();
+    fxc.lineWidth = 1.5; fxc.beginPath();   // swing trail: the arc the head just travelled, closing behind it
+    fxc.arc(flash.px, flash.py, flash.r * 1.06, flash.a0 + .1 + t * .9, flash.a0 + 1.05); fxc.stroke();
   } else flash = null;
   fxc.globalAlpha = 1;
   if (soot.length || flash) requestAnimationFrame(fxFrame); else fxOn = false;
@@ -389,8 +399,10 @@ function frame(){
   const mr = man.getBoundingClientRect();
   const mp = Math.min(1, Math.max(0, -mr.top / (mr.height - vh || 1)));
   const on = Math.min(beats.length - 1, Math.floor(mp * beats.length));
-  beats.forEach((b, i) => b.classList.toggle('on', i === on));
-  if (on !== prevBeat) { if (prevBeat >= 0 && !still) setTimeout(strike, 240, beats[on]); prevBeat = on; }
+  if (on !== prevBeat) {
+    beats.forEach(b => b.classList.remove('on'));
+    if (prevBeat < 0 || still) { beats[on].classList.add('on'); prevBeat = on; } else { prevBeat = on; strike(on); }
+  }
   count.textContent = (on + 1) + ' / ' + beats.length;
   manStage.style.setProperty('--mp', mp);
   if (!still) {
