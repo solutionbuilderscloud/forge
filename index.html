@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORGÉ — The Art of Permanence</title>
+<meta name="description" content="FORGÉ. Extrait de Parfum de 75 ml em frasco de aço inoxidável trabalhado à mão, numerado individualmente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&family=IBM+Plex+Mono:wght@400&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/frente.webp">
+<style>
+:root{
+  --white:#fff; --carbon:#101010; --graphite:#414345; --steel:#A4A6A8;
+  --mist:#8A8C8E; --titanium:#BDB1A0; --amber:#9C601D; --hair:#E4E4E2;
+  --pad:4vw;
+  --display:"Marcellus",Georgia,serif;
+  --body:"Hanken Grotesk",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--white);color:var(--carbon);font-family:var(--body);font-weight:300;-webkit-font-smoothing:antialiased}
+body{font-size:clamp(1rem,.95rem + .25vw,1.15rem);line-height:1.55;overflow-x:clip}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-height:1.04}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--graphite)}
+.wrap{padding-inline:var(--pad)}
+.block{padding-block:clamp(6rem,13vw,12rem)}
+
+/* nav — scrolls away with the page so it never sits on the dark hero image */
+.nav{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:1.6rem var(--pad)}
+.nav__logo{width:clamp(110px,11vw,170px)}
+.nav__logo svg,.foot__logo{display:block;width:100%;aspect-ratio:1233/160.7;fill:var(--carbon)}
+.nav ul{display:flex;gap:2.4rem;list-style:none;padding:0}
+.nav a{position:relative;padding-block:.4rem}
+.nav li a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--carbon);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.nav li a:hover::after{transform:scaleX(1)}
+
+/* hero — the white page is the steel; the window is the bottle's cut-out */
+.hero{height:240vh;position:relative}
+.hero__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--p:0;--t:15vh;--r:4vw;--b:11vh;--l:44vw}
+.hero__window{position:absolute;
+  inset:calc((1 - var(--p))*var(--t)) calc((1 - var(--p))*var(--r)) calc((1 - var(--p))*var(--b)) calc((1 - var(--p))*var(--l));
+  clip-path:polygon(0 70%,34% 0,100% 0,90% 34%,48% 34%,14% 100%,24% 100%,41% 66%,41% 100%,24% 100%,14% 100%,0 100%);
+  background:var(--carbon);will-change:clip-path}
+.hero__copy{position:absolute;left:var(--pad);bottom:11vh;width:38vw;opacity:calc(1 - var(--p)*3.5)}
+.hero h1{font-size:clamp(2.6rem,5.3vw,6.4rem)}
+.hero h1 span{display:block;color:var(--mist)}
+.hero__meta{position:absolute;left:var(--pad);top:15vh;opacity:calc(1 - var(--p)*3.5)}
+.hero__copy p{margin-top:2rem;max-width:26em;color:var(--graphite)}
+.hero__cue{position:absolute;right:var(--pad);bottom:4vh;opacity:calc(1 - var(--p)*6)}
+
+/* manifesto — one sentence on screen at a time, pinned while you scroll */
+.beat{font-family:var(--display);font-size:clamp(2.3rem,6.4vw,7.6rem);line-height:1.05;letter-spacing:-.01em;max-width:13em;margin-block:.6em}
+.beat span.soft{color:var(--mist)}
+.manifesto__label{margin-bottom:2rem}
+.manifesto__bar{display:none}
+.js .manifesto{height:520vh;padding-block:0}
+.js .manifesto__stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;--mp:0}
+.js .manifesto__label{position:absolute;top:6vh;left:0;margin:0}
+.js .beat{grid-area:1/1;margin:0;pointer-events:none}
+.js .beat .w{display:inline-block;opacity:0;transform:translateY(.45em);transition:opacity .25s,transform .25s}
+.js .beat.on .w{opacity:1;transform:none;transition:opacity .6s calc(.25s + var(--i)*50ms),transform .9s calc(.25s + var(--i)*50ms) cubic-bezier(.2,.7,.1,1)}
+.js .manifesto__bar{display:flex;align-items:center;gap:1.5rem;position:absolute;left:0;right:0;bottom:6vh}
+.manifesto__bar i{flex:1;height:1px;background:var(--hair);position:relative}
+.manifesto__bar i::after{content:"";position:absolute;inset:0;background:var(--amber);transform:scaleX(var(--mp));transform-origin:left}
+
+/* origin — one giant sentence that travels sideways while the section is pinned */
+.origin__line{font-family:var(--display);font-size:clamp(2.3rem,6.4vw,7.6rem);line-height:1.05;letter-spacing:-.02em}
+.origin__line .soft{color:var(--mist)}
+.origin__foot{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-top:3rem}
+.origin__foot p:last-child{max-width:27em}
+.move .origin{height:380vh;padding:0}
+.move .origin__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center;padding-inline:var(--pad)}
+.move .origin__line{white-space:nowrap;width:max-content;flex:none;font-size:clamp(6rem,19vw,22rem);will-change:transform}
+.move .origin__foot{position:absolute;left:var(--pad);right:var(--pad);bottom:7vh;margin:0}
+
+/* plates */
+.plate{position:relative}
+.plate__img{aspect-ratio:16/9}
+.plate__cut{height:100%;overflow:hidden;background:var(--carbon);clip-path:polygon(6% 0,100% 0,100% 82%,94% 100%,0 100%,0 18%)}
+.o-b .plate__cut{clip-path:polygon(0 0,94% 0,100% 18%,100% 100%,6% 100%,0 82%)}
+.plate__img img{transform:translateY(calc(var(--y,0)*1%)) scale(1.18)}
+.plate figcaption{display:flex;justify-content:space-between;gap:1rem;margin-top:.9rem}
+.js .reveal .plate__img{clip-path:polygon(-25% 0,0 0,-25% 100%,-25% 100%);transition:clip-path 1.4s cubic-bezier(.7,0,.15,1)}
+.js .reveal.in .plate__img{clip-path:polygon(-25% 0,125% 0,100% 100%,-25% 100%)}
+
+.scene__plate .plate__img{aspect-ratio:2/1}
+.scene__plate .plate__cut{clip-path:none}
+.scene__plate figcaption{padding-inline:var(--pad)}
+.scene h2{font-size:clamp(2.4rem,6.6vw,8rem);margin-bottom:clamp(2rem,4vw,4rem)}
+.scene h2 .soft{color:var(--mist)}
+/* each word rises out of its own mask; padding keeps descenders from being clipped */
+.rise{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.16em;margin-bottom:-.16em}
+.rise i{display:inline-block;font-style:normal}
+.js .rise i{transform:translateY(115%);transition:transform 1.2s calc(var(--i,0)*150ms) cubic-bezier(.2,.8,.1,1)}
+.js .in .rise i{transform:none}
+
+.object{display:grid;grid-template-columns:repeat(12,1fr);column-gap:2rem;row-gap:clamp(5rem,10vw,10rem);align-items:end}
+.object h3{font-size:clamp(1.8rem,3vw,3.2rem);margin:1rem 0 1.2rem}
+.object p{max-width:24em;color:var(--graphite)}
+.o-a{grid-column:1/8}.o-at{grid-column:9/13}
+.o-bt{grid-column:1/5}.o-b{grid-column:6/13}
+
+/* box + specs */
+.box{display:grid;grid-template-columns:repeat(12,1fr);gap:2rem;align-items:start}
+.box .plate{grid-column:1/8}
+.box__side{grid-column:9/13}
+.box__side h3{font-size:clamp(1.8rem,3vw,3.2rem);margin:1rem 0 2rem}
+.specs div{display:flex;justify-content:space-between;gap:1.5rem;padding:.85rem 0;border-top:1px solid var(--hair)}
+.specs div:last-child{border-bottom:1px solid var(--hair)}
+.specs dt{color:var(--graphite)}
+.specs dd{text-align:right}
+
+/* collection */
+.col__head{display:flex;justify-content:space-between;align-items:baseline;gap:2rem;margin-bottom:2rem}
+.col li{list-style:none;display:grid;grid-template-columns:4rem 1fr auto;align-items:baseline;gap:2rem;padding:clamp(1.2rem,2.4vw,2.2rem) 0;border-top:1px solid var(--hair);position:relative}
+.col ol{padding:0}
+.col li:last-child{border-bottom:1px solid var(--hair)}
+.col li::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
+.col li:hover::before{transform:scaleX(1)}
+.col h3{font-size:clamp(2.2rem,7vw,7.5rem);letter-spacing:.02em;transition:transform .7s cubic-bezier(.2,.7,.1,1)}
+.col li:hover h3{transform:translateX(1.5vw)}
+.col__notes{text-align:right;color:var(--graphite);max-width:20em}
+
+/* invite */
+.invite{text-align:left}
+.invite h2{font-size:clamp(2.6rem,7vw,8.5rem);max-width:11em}
+.invite h2 span{color:var(--mist)}
+.invite p{max-width:28em;margin:2.5rem 0;color:var(--graphite)}
+.btn{display:inline-block;background:var(--carbon);color:var(--white);font-weight:400;padding:1.25rem 4.2rem 1.25rem 2.2rem;clip-path:polygon(0 0,100% 0,calc(100% - 1.9rem) 100%,0 100%);transition:background .3s,padding .5s cubic-bezier(.2,.7,.1,1)}
+.btn:hover{background:var(--amber);padding-right:5.4rem}
+.btn:focus-visible{outline-offset:-6px;outline-color:var(--white)}
+
+footer{border-top:1px solid var(--hair);padding:clamp(3rem,6vw,5rem) var(--pad) 2rem}
+.foot__row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem;margin-top:clamp(3rem,6vw,5rem)}
+.foot__note{margin-top:1.5rem;font-size:.8rem;color:var(--mist);max-width:60em}
+
+@media (max-width:800px){
+  :root{--pad:6vw}
+  .nav li:not(:last-child){display:none}
+  .hero__stage{--t:13vh;--r:6vw;--b:46vh;--l:6vw}
+  .hero__copy{width:auto;right:var(--pad);bottom:9vh}
+  .hero__meta{top:auto;bottom:calc(9vh + 15.5rem);display:none}
+  .hero__cue{display:none}
+  .object,.box{display:block}
+  .object>*+*{margin-top:2rem}
+  .origin__foot{display:block}
+  .origin__foot p+p{margin-top:1rem}
+  .object>.plate:not(:first-child){margin-top:5rem}
+  .box__side{margin-top:3rem}
+  .col li{grid-template-columns:2.4rem 1fr;row-gap:.4rem}
+  .col__notes{grid-column:2;text-align:left}
+  .col__head{display:block}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="forge" viewBox="6.8 -158.3 1233 160.7"><path d="M7.4 0Q6.8 0 6.8-1.2Q6.8-2.4 7.4-2.4Q14.4-2.4 17.8-3.4Q21.2-4.4 22.4-7.4Q23.6-10.4 23.6-16.2L23.6-108.8Q23.6-114.6 22.5-117.5Q21.4-120.4 18.2-121.5Q15-122.6 8.4-122.6Q7.8-122.6 7.8-123.8Q7.8-125 8.4-125L91.6-125Q93.6-125 93.6-123.2L94-97.2Q94-96.8 93-96.7Q92-96.6 91.6-97.2Q89.4-108.6 82.4-114.2Q75.4-119.8 64-119.8L55.8-119.8Q48.4-119.8 45.5-117.2Q42.6-114.6 42.6-108.6L42.6-65.2L59-65.2Q70.4-65.2 75.9-69.1Q81.4-73 81.4-80.2Q81.4-80.6 82.6-80.6Q83.8-80.6 83.8-80.2Q83.8-73.6 83.7-70Q83.6-66.4 83.6-62.6Q83.6-57.8 83.8-53.1Q84-48.4 84-43Q84-42.4 82.8-42.4Q81.6-42.4 81.6-43Q81.6-51.2 75.9-55.6Q70.2-60 58.6-60L42.6-60L42.6-17Q42.6-11 44.2-7.9Q45.8-4.8 50.6-3.6Q55.4-2.4 65-2.4Q65.4-2.4 65.4-1.2Q65.4 0 65 0Q58.2 0 50.4-0.2Q42.6-0.4 32.6-0.4Q25.6-0.4 19-0.2Q12.4 0 7.4 0M326.8 2.4Q312.4 2.4 300.7-2.7Q289-7.8 280.7-16.8Q272.4-25.8 267.9-37.5Q263.4-49.2 263.4-62.4Q263.4-78.6 269.7-90.8Q276-103 286.4-111.1Q296.8-119.2 309.2-123.2Q321.6-127.2 333.8-127.2Q348.6-127.2 360.3-121.9Q372-116.6 380.2-107.6Q388.4-98.6 392.7-87.2Q397-75.8 397-63.8Q397-49.8 391.4-37.8Q385.8-25.8 376.1-16.8Q366.4-7.8 353.7-2.7Q341 2.4 326.8 2.4M333.6-2.4Q345.6-2.4 355.1-8.8Q364.6-15.2 370.1-27.7Q375.6-40.2 375.6-58Q375.6-76.6 369.6-91Q363.6-105.4 352.4-113.7Q341.2-122 325.6-122Q306.2-122 295.5-108.1Q284.8-94.2 284.8-69.6Q284.8-55.2 288.4-42.9Q292-30.6 298.5-21.4Q305-12.2 313.9-7.3Q322.8-2.4 333.6-2.4M696.6 0L664.4 0Q661.4 0 654.4-7.6Q647.4-15.2 637.6-29.6Q628.2-42.8 617-60.8Q613.6-60.4 610-60.4Q607.6-60.4 604.8-60.5Q602-60.6 599.8-60.8L599.8-16.2Q599.8-10.4 600.8-7.4Q601.8-4.4 605.1-3.4Q608.4-2.4 614.8-2.4Q615.4-2.4 615.4-1.2Q615.4 0 614.8 0Q609.8 0 603.6-0.2Q597.4-0.4 590-0.4Q583-0.4 576.6-0.2Q570.2 0 565.2 0Q564.6 0 564.6-1.2Q564.6-2.4 565.2-2.4Q571.8-2.4 575-3.4Q578.2-4.4 579.4-7.4Q580.6-10.4 580.6-16.2L580.6-108.8Q580.6-114.6 579.5-117.5Q578.4-120.4 575.2-121.5Q572-122.6 565.4-122.6Q565-122.6 565-123.8Q565-125 565.4-125Q570.4-125 576.7-124.7Q583-124.4 590-124.4Q596.4-124.4 604.4-125Q612.4-125.6 619-125.6Q636.4-125.6 645.9-118.7Q655.4-111.8 655.4-99.8Q655.4-88.4 649-79.4Q642.8-70.8 633-65.8Q648.2-43.4 659.2-29.8Q670.6-15.2 679.5-8.8Q688.4-2.4 696.6-2.4Q697-2.4 697-1.2Q697 0 696.6 0M635.6-92.8Q635.6-104.4 632.9-110.7Q630.2-117 625.4-119.4Q620.6-121.8 614.2-121.8Q606.4-121.8 603.1-118.9Q599.8-116 599.8-108.4L599.8-66.2Q602.6-65.8 605.8-65.6Q609-65.4 611.4-65.4Q624.8-65.4 630.2-72.1Q635.6-78.8 635.6-92.8M928 2.4Q910.6 2.4 896.9-2.7Q883.2-7.8 873.7-16.7Q864.2-25.6 859.3-37.2Q854.4-48.8 854.4-62.2Q854.4-76.8 860.2-88.7Q866-100.6 876.4-109.2Q886.8-117.8 900.8-122.5Q914.8-127.2 931.4-127.2Q941.2-127.2 950.7-125.6Q960.2-124 966.2-121Q968.2-120.2 968.5-119.7Q968.8-119.2 969-116.4L971.6-90.2Q971.6-89.6 970.6-89.4Q969.6-89.2 969.2-89.8Q967.6-94.8 964.1-100.6Q960.6-106.4 955.2-111.5Q949.8-116.6 942.3-120Q934.8-123.4 925-123.4Q911.2-123.4 900-116.4Q888.8-109.4 882.2-96.6Q875.6-83.8 875.6-66Q875.6-52.2 879.6-40.5Q883.6-28.8 891.1-19.8Q898.6-10.8 909.2-5.8Q919.8-0.8 933-0.8Q941.2-0.8 946.2-2.8Q951.2-4.8 953.4-10.1Q955.6-15.4 955.6-25.2Q955.6-34.8 954.5-39.3Q953.4-43.8 949-45.2Q944.6-46.6 934.8-46.6Q933.6-46.6 933.6-48.2Q933.6-49.8 934.6-49.8Q948.2-49 959.1-48.9Q970-48.8 982-49.4Q982.8-49.4 983-48Q983-47 982.6-46.8Q982.4-46.6 982-46.6Q978.2-46.8 976.4-45.3Q974.6-43.8 974.1-38.8Q973.6-33.8 973.6-23.2Q973.6-16.6 974-13.4Q974.4-10.2 974.7-8.7Q975-7.2 975-5.6Q975-4.4 974.6-4Q974.2-3.6 972.8-3.2Q962.2-0.8 950.4 0.8Q938.6 2.4 928 2.4M1234.8 0L1148 0Q1147.4 0 1147.4-1.2Q1147.4-2.4 1148-2.4Q1154.6-2.4 1157.8-3.4Q1161-4.4 1162.1-7.4Q1163.2-10.4 1163.2-16.2L1163.2-108.8Q1163.2-114.6 1162.1-117.5Q1161-120.4 1157.8-121.5Q1154.6-122.6 1148-122.6Q1147.4-122.6 1147.4-123.8Q1147.4-125 1148-125L1231.2-125Q1233.2-125 1233.2-123.2L1233.6-97.2Q1233.6-96.8 1232.6-96.7Q1231.6-96.6 1231.2-97.2Q1229-108.6 1222-114.2Q1215-119.8 1203.6-119.8L1195.4-119.8Q1190.4-119.8 1187.5-118.7Q1184.6-117.6 1183.4-115.1Q1182.2-112.6 1182.2-108.4L1182.2-67.6L1201.4-67.6Q1212.6-67.6 1218-71.4Q1223.4-75.2 1223.4-82.4Q1223.4-83 1224.5-83Q1225.6-83 1225.6-82.4Q1225.6-76 1225.5-72.4Q1225.4-68.8 1225.4-65Q1225.4-60.2 1225.7-55.5Q1226-50.8 1226-45.2Q1226-44.8 1224.8-44.8Q1223.6-44.8 1223.6-45.2Q1223.6-53.6 1218-58Q1212.4-62.4 1201.2-62.4L1182.2-62.4L1182.2-17Q1182.2-12.8 1183.3-10.1Q1184.4-7.4 1186.8-6.3Q1189.2-5.2 1193.6-5.2L1203.4-5.2Q1217-5.2 1225.4-11.7Q1233.8-18.2 1237.4-31Q1237.6-31.6 1238.7-31.4Q1239.8-31.2 1239.8-30.8Q1239-25.2 1238.4-17.4Q1237.8-9.6 1237.8-3Q1237.8 0 1234.8 0M1179.4-135.8Q1179-135.6 1178.8-135.8Q1178.4-135.8 1178.2-136.6Q1177.8-137.4 1178.2-137.6Q1178.2-137.8 1178.4-137.8Q1186.4-142.8 1192.9-148.1Q1199.4-153.4 1206-158Q1206.8-158.6 1210.3-157.8Q1213.8-157 1217.5-155.5Q1221.2-154 1223.4-152.8Q1224.6-152 1224.4-151.6Q1224.4-151.4 1223.8-151.2Q1210.4-148 1200-144.2Q1189.6-140.4 1179.4-135.8"/></symbol>
+</svg>
+
+<header class="nav">
+  <a class="nav__logo" href="#topo" aria-label="FORGÉ, início"><svg role="img" aria-label="FORGÉ"><use href="#forge"/></svg></a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="#manifesto">Manifesto</a></li>
+      <li><a href="#objeto">Objeto</a></li>
+      <li><a href="#colecao">Coleção</a></li>
+      <li><a href="#convite">Solicitar convite</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="topo">
+  <section class="hero" aria-label="Abertura">
+    <div class="hero__stage">
+      <p class="hero__meta mono">Extrait de Parfum · 75 ml · Aço inoxidável</p>
+      <div class="hero__window">
+        <img src="assets/frente.webp" alt="Frente do frasco FORGÉ: aço escovado com recortes diagonais que revelam o vidro âmbar e a gravação Extrait de Parfum N° 001" fetchpriority="high">
+      </div>
+      <div class="hero__copy">
+        <h1><span>A fragrância se dissipa.</span> A arte permanece.</h1>
+        <p>Um extrait de parfum guardado em aço inoxidável, trabalhado à mão e numerado peça a peça.</p>
+      </div>
+      <p class="hero__cue mono" aria-hidden="true">Role para abrir ↓</p>
+    </div>
+  </section>
+
+  <section class="manifesto wrap block" id="manifesto">
+    <div class="manifesto__stage">
+      <p class="mono manifesto__label">Manifesto</p>
+      <p class="beat">Tudo se dissipa.</p>
+      <p class="beat"><span class="soft">O tempo. Os momentos.</span> As memórias.</p>
+      <p class="beat">Mas algumas coisas são feitas para ficar.</p>
+      <p class="beat"><span class="soft">Nascido do aço. Moldado à mão.</span> Definido pela essência.</p>
+      <p class="beat"><span class="soft">A fragrância pertence ao momento.</span> O objeto pertence ao tempo.</p>
+      <div class="manifesto__bar mono" aria-hidden="true"><span class="manifesto__count">1 / 5</span><i></i></div>
+    </div>
+  </section>
+
+  <section class="origin wrap block" aria-label="De onde vem">
+    <div class="origin__stage">
+      <p class="origin__line"><span class="soft">Nas antigas oficinas de</span> Solingen, o aço <span class="soft">nunca foi apenas matéria-prima.</span></p>
+      <div class="origin__foot">
+        <p class="mono">De onde vem · Solingen, Alemanha</p>
+        <p>Era precisão, paciência e domínio artesanal. Dessa filosofia nasce a inspiração para FORGÉ.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" aria-label="Frasco e caixa">
+    <h2 class="wrap reveal"><span class="rise soft"><i>Steel.</i></span> <span class="rise soft" style="--i:1"><i>Scent.</i></span> <span class="rise" style="--i:2"><i>Legacy.</i></span></h2>
+    <figure class="plate reveal scene__plate">
+      <div class="plate__img"><div class="plate__cut"><img src="assets/cena.webp" alt="Frasco FORGÉ de aço escovado ao lado da sua caixa de inox fechada" loading="lazy"></div></div>
+      <figcaption class="mono"><span>Frasco e caixa</span><span>Aço inoxidável escovado</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap block" id="objeto">
+    <div class="object">
+      <figure class="plate reveal o-a">
+        <div class="plate__img"><div class="plate__cut"><img src="assets/tampa.webp" alt="Detalhe da tampa metálica cônica e do colar polido sobre o corpo de aço escovado" loading="lazy"></div></div>
+        <figcaption class="mono"><span>Tampa</span><span>Levemente cônica</span></figcaption>
+      </figure>
+      <div class="o-at">
+        <p class="mono">Matéria</p>
+        <h3>Aço por fora, vidro por dentro.</h3>
+        <p>O corpo retangular de cantos arredondados é escovado à mão. Os recortes diagonais e triangulares abrem o metal e deixam ver o vidro âmbar que guarda a essência.</p>
+      </div>
+      <div class="o-bt">
+        <p class="mono">Numeração</p>
+        <h3>Cada peça leva o seu número.</h3>
+        <p>A base é fechada por uma placa presa com quatro parafusos, gravada com o número da peça. Cada acabamento sai diferente; nenhum frasco é reproduzido exatamente.</p>
+      </div>
+      <figure class="plate reveal o-b">
+        <div class="plate__img"><div class="plate__cut"><img src="assets/base.webp" alt="Base do frasco com placa de aço presa por quatro parafusos e a gravação FORGÉ com o número da peça" loading="lazy"></div></div>
+        <figcaption class="mono"><span>Base</span><span>Placa gravada, quatro parafusos</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap box" aria-label="Caixa e ficha técnica">
+    <figure class="plate reveal">
+      <div class="plate__img"><div class="plate__cut"><img src="assets/caixa.webp" alt="Frasco FORGÉ deitado na espuma preta dentro da caixa de inox aberta" loading="lazy"></div></div>
+      <figcaption class="mono"><span>Caixa</span><span>Inox, dobradiça e fecho frontal</span></figcaption>
+    </figure>
+    <div class="box__side">
+      <p class="mono">Ficha</p>
+      <h3>Feita para ser guardada.</h3>
+      <dl class="specs">
+        <div><dt>Concentração</dt><dd>Extrait de Parfum</dd></div>
+        <div><dt>Volume</dt><dd>75 ml</dd></div>
+        <div><dt>Corpo</dt><dd>Aço inoxidável escovado</dd></div>
+        <div><dt>Interior</dt><dd>Vidro</dd></div>
+        <div><dt>Base</dt><dd>Placa gravada e numerada</dd></div>
+        <div><dt>Caixa</dt><dd>Inox empilhável, espuma preta</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap block col" id="colecao">
+    <div class="col__head">
+      <p class="mono">Coleção</p>
+      <p class="mono">Quatro fragrâncias em desenvolvimento</p>
+    </div>
+    <ol>
+      <li><span class="mono">01</span><h3>Obsidian</h3><p class="col__notes">Oud, couro, açafrão, incenso e âmbar negro</p></li>
+      <li><span class="mono">02</span><h3>Ignis</h3><p class="col__notes">Cardamomo, canela, tabaco, baunilha e resinas</p></li>
+      <li><span class="mono">03</span><h3>Titanium</h3><p class="col__notes">Bergamota, zimbro, íris, vetiver e almíscar branco</p></li>
+      <li><span class="mono">04</span><h3>Aureum</h3><p class="col__notes">Flor de laranjeira, benjoim, sândalo e âmbar</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap block invite" id="convite">
+    <p class="mono">Primeira edição</p>
+    <h2><span>Forged by hand.</span> Defined by essence.</h2>
+    <p>A primeira edição é numerada e limitada, com certificado e registro da peça. Escreva para receber o convite antes da abertura.</p>
+    <!-- TROCAR: endereço de contato real -->
+    <a class="btn" href="mailto:SEU-EMAIL@DOMINIO?subject=Convite%20FORG%C3%89">Solicitar convite</a>
+  </section>
+</main>
+
+<footer>
+  <svg class="foot__logo" role="img" aria-label="FORGÉ"><use href="#forge"/></svg>
+  <div class="foot__row mono">
+    <span>The Art of Permanence</span>
+    <span>Extrait de Parfum · 75 ml</span>
+    <span>© 2026 FORGÉ</span>
+  </div>
+  <p class="foot__note">Imagens conceituais do projeto. Solingen é inspiração cultural, não indicação de origem de fabricação.</p>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Hero: bottle cut-out (12 points, in %) opens into the full frame as you scroll.
+const CUT  = [[0,70],[34,0],[100,0],[90,34],[48,34],[14,100],[24,100],[41,66],[41,100],[24,100],[14,100],[0,100]];
+const FULL = [[0,0],[0,0],[100,0],[100,100],[100,100],[50,100],[50,100],[100,100],[100,100],[50,100],[0,100],[0,100]];
+const hero = document.querySelector('.hero'), stage = hero.querySelector('.hero__stage'), win = hero.querySelector('.hero__window');
+
+// Manifesto: split beats into words (keeping the muted spans) so they rise in one by one.
+const man = document.querySelector('.manifesto'), manStage = man.querySelector('.manifesto__stage');
+const beats = [...man.querySelectorAll('.beat')], count = man.querySelector('.manifesto__count');
+for (const b of beats) {
+  let i = 0;
+  const wrap = t => t.split(/\s+/).filter(Boolean).map(w => `<span class="w" style="--i:${i++}">${w}</span>`).join(' ');
+  b.innerHTML = [...b.childNodes].map(n => n.nodeType === 3 ? wrap(n.textContent) : `<span class="soft">${wrap(n.textContent)}</span>`).join(' ');
+}
+const origin = document.querySelector('.origin'), oStage = origin.querySelector('.origin__stage'), oLine = origin.querySelector('.origin__line');
+if (!still) document.documentElement.classList.add('move');
+const shots = [...document.querySelectorAll('.plate__img img')];
+
+function frame(){
+  const vh = innerHeight;
+  const raw = Math.min(1, Math.max(0, scrollY / ((hero.offsetHeight - vh) * .85)));
+  const p = raw * raw * (3 - 2 * raw);
+  stage.style.setProperty('--p', p);
+  win.style.clipPath = 'polygon(' + CUT.map((c, i) =>
+    (c[0] + (FULL[i][0] - c[0]) * p) + '% ' + (c[1] + (FULL[i][1] - c[1]) * p) + '%').join(',') + ')';
+
+  const mr = man.getBoundingClientRect();
+  const mp = Math.min(1, Math.max(0, -mr.top / (mr.height - vh || 1)));
+  const on = Math.min(beats.length - 1, Math.floor(mp * beats.length));
+  beats.forEach((b, i) => b.classList.toggle('on', i === on));
+  count.textContent = (on + 1) + ' / ' + beats.length;
+  manStage.style.setProperty('--mp', mp);
+  if (!still) {
+    const or = origin.getBoundingClientRect();
+    const op = Math.min(1, Math.max(0, -or.top / (or.height - vh || 1)));
+    const travel = oLine.offsetWidth - innerWidth + 2 * parseFloat(getComputedStyle(oStage).paddingLeft);
+    oLine.style.transform = `translateX(${-op * Math.max(0, travel)}px)`;
+  }
+  if (!still) for (const s of shots) {
+    const r = s.parentNode.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < vh) s.style.setProperty('--y', ((r.top + r.height / 2 - vh / 2) / vh * -7).toFixed(2));
+  }
+}
+let queued = false;
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } }, {passive:true});
+addEventListener('resize', frame);
+frame();
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.2});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
